@@ -1,4 +1,5 @@
 import { Header } from './components/header/Header'
+import { Hero } from './sections/Hero'
 import { Preloader } from './components/preloader/Preloader'
 
 /**
@@ -11,7 +12,7 @@ export function App() {
       <Header />
 
       <main id="main">
-        <div className="min-h-svh" />
+        <Hero />
       </main>
     </div>
   )
