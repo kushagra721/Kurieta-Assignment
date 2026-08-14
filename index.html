@@ -3,10 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Kurieta</title>
+    <meta name="theme-color" content="#05070E" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>Kurieta — Strategy. Creativity. Technology.</title>
+    <meta
+      name="description"
+      content="Kurieta is a boutique consulting, branding, marketing and technology partner. We work as an extension of your team to build stronger brands, accelerate growth and create lasting advantage."
+    />
+    <link rel="canonical" href="https://kurieta.com/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kurieta" />
+    <meta property="og:title" content="Kurieta — Strategy. Creativity. Technology." />
+    <meta
+      property="og:description"
+      content="A boutique consulting, branding, marketing and technology partner that works as an extension of your team."
+    />
+    <meta property="og:url" content="https://kurieta.com/" />
+    <meta property="og:image" content="/og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kurieta — Strategy. Creativity. Technology." />
+    <meta
+      name="twitter:description"
+      content="A boutique consulting, branding, marketing and technology partner that works as an extension of your team."
+    />
+    <meta name="twitter:image" content="/og.svg" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <link
+      rel="preload"
+      href="/fonts/archivo-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-italic-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Kurieta",
+        "url": "https://kurieta.com/",
+        "email": "info@kurieta.com",
+        "slogan": "Strategy. Creativity. Technology.",
+        "description": "Boutique consulting, branding, marketing and technology company."
+      }
+    </script>
+
+    <style>
+      /* Paint the brand ground before any CSS bundle resolves — no white flash. */
+      html {
+        background: #05070e;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 4rem 1.5rem; color: #f6f7fc; font-family: sans-serif; max-width: 40rem">
+        <h1>Kurieta</h1>
+        <p>Strategy. Creativity. Technology.</p>
+        <p>
+          This experience uses JavaScript for its 3D and motion layers. Please enable JavaScript, or
+          reach us directly at <a href="mailto:info@kurieta.com" style="color: #8fa1ff">info@kurieta.com</a>.
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

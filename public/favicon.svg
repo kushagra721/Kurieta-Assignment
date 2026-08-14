@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Kurieta">
+  <rect width="32" height="32" rx="7" fill="#05070E" />
+  <g fill="#F6F7FC">
+    <rect x="7" y="5" width="3.4" height="22" rx="0.6" />
+    <path d="M21.6 10.4 12.4 18.2l-1.9-2.3 9.2-7.8z" />
+    <path d="m13.4 16.4 8.6 8.9-2.4 1.9-8.6-8.9z" />
+  </g>
+  <path d="M23.2 6.2a3.2 3.2 0 0 1 0 6.4z" fill="#FF2D62" />
+  <path d="M23.2 6.2a3.2 3.2 0 0 0 0 6.4z" fill="#3D5CFF" />
+</svg>

@@ -1,0 +1,84 @@
+/* ============================================================================
+   KURIETA — DESIGN TOKENS
+   ----------------------------------------------------------------------------
+   Concept: "Signal & Depth".
+   Kurieta lives at the intersection of strategy, creativity and technology, so
+   the system is built from a single deep ground (Midnight, pulled darker for
+   cinematic depth) lit by exactly two signals: Electric Blue carries structure
+   and technology, Crimson carries the creative spark. Paper White is clarity.
+   Nothing else is allowed in — that restraint is what makes it read as one
+   deliberate brand rather than a set of colours sharing a page.
+   ========================================================================== */
+
+@theme {
+  /* -- Ground: a single blue-tinted neutral ramp, so greys never go muddy -- */
+  --color-ink-950: #05070e; /* page ground — the void */
+  --color-ink-900: #080b18;
+  --color-ink-850: #0a0e1f; /* Midnight — the brand anchor */
+  --color-ink-800: #10162c; /* raised surface */
+  --color-ink-750: #151c38;
+  --color-ink-700: #1a2240; /* strong border */
+  --color-ink-600: #28325a;
+  --color-ink-500: #3d4a78;
+  --color-ink-400: #5c6893; /* decorative / large numerals only (3:1) */
+  --color-ink-300: #8892be; /* muted text (6.0:1 on ink-950) */
+  --color-ink-200: #b4bdda; /* secondary body text (11.2:1) */
+  --color-ink-100: #dfe4f2;
+
+  --color-paper: #f6f7fc; /* primary text (18.9:1) */
+
+  /* -- Signal: Electric Blue. Structure, strategy, technology. -- */
+  --color-signal-700: #1a2fbf;
+  --color-signal-600: #2440e0;
+  --color-signal-500: #3d5cff; /* brand */
+  --color-signal-400: #6b84ff;
+  --color-signal-300: #8fa1ff; /* accessible link/text tint on dark (7.0:1) */
+
+  /* -- Spark: Crimson. Creativity, energy, the human beat. -- */
+  --color-spark-600: #e00a45;
+  --color-spark-500: #ff2d62; /* brand */
+  --color-spark-400: #ff6489;
+  --color-spark-300: #ff90aa;
+
+  /* -- Type ------------------------------------------------------------- */
+  --font-display: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-editorial: 'Instrument Serif', 'Times New Roman', Times, serif;
+
+  /* -- Motion ------------------------------------------------------------
+     One easing family across CSS and GSAP so DOM transitions and timeline
+     animation feel like the same hand.                                    */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-in-quad: cubic-bezier(0.55, 0.09, 0.68, 0.53);
+
+  --duration-micro: 180ms;
+  --duration-ui: 420ms;
+  --duration-reveal: 900ms;
+  --duration-cinematic: 1400ms;
+
+  /* -- Layout ------------------------------------------------------------ */
+  --breakpoint-xs: 30rem; /* 480px — small phones get their own step */
+}
+
+:root {
+  /* Fluid page gutter and section rhythm. Declared outside @theme because
+     they are layout physics, not utility-generating design tokens. */
+  --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+  --shell-max: 96rem; /* 1536px */
+  --section-y: clamp(6rem, 11vw, 11.5rem);
+  --rule: color-mix(in oklab, var(--color-ink-700) 90%, transparent);
+
+  /* Live values written by JS (pointer + header height). Kept as custom
+     properties so CSS can react without triggering React re-renders. */
+  --pointer-x: 50vw;
+  --pointer-y: 50vh;
+  --header-h: 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 5.5rem;
+  }
+}
