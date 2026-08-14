@@ -3,7 +3,9 @@ import { Header } from './components/header/Header'
 import { Hero } from './sections/Hero'
 import { Manifesto } from './sections/Manifesto'
 import { Preloader } from './components/preloader/Preloader'
+import { Process } from './sections/Process'
 import { Services } from './sections/Services'
+import { Trust } from './sections/Trust'
 import { Work } from './sections/Work'
 
 /**
@@ -21,6 +23,8 @@ export function App() {
         <Manifesto />
         <Services />
         <Work />
+        <Process />
+        <Trust />
       </main>
     </div>
   )
