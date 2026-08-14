@@ -1,5 +1,7 @@
+import { About } from './sections/About'
 import { Header } from './components/header/Header'
 import { Hero } from './sections/Hero'
+import { Manifesto } from './sections/Manifesto'
 import { Preloader } from './components/preloader/Preloader'
 
 /**
@@ -13,6 +15,8 @@ export function App() {
 
       <main id="main">
         <Hero />
+        <About />
+        <Manifesto />
       </main>
     </div>
   )
