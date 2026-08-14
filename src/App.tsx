@@ -4,6 +4,7 @@ import { Hero } from './sections/Hero'
 import { Manifesto } from './sections/Manifesto'
 import { Preloader } from './components/preloader/Preloader'
 import { Services } from './sections/Services'
+import { Work } from './sections/Work'
 
 /**
  * Application shell. Composes sections in narrative order.
@@ -19,6 +20,7 @@ export function App() {
         <About />
         <Manifesto />
         <Services />
+        <Work />
       </main>
     </div>
   )
