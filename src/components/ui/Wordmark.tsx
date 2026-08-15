@@ -36,10 +36,15 @@ export function Wordmark({ className = '', withStop = true }: WordmarkProps) {
         />
       </span>
       <span aria-hidden="true">eta</span>
+      {/* Drawn rather than typed. Archivo's full stop is a square, and at
+          display sizes that reads as a block sitting next to the mark; the
+          identity's stop is round. `items-baseline` on the wrapper lands an
+          empty inline-block on the baseline, which is exactly where it goes. */}
       {withStop && (
-        <span aria-hidden="true" className="text-spark-500">
-          .
-        </span>
+        <span
+          aria-hidden="true"
+          className="ml-[0.055em] inline-block size-[0.135em] rounded-full bg-spark-500"
+        />
       )}
       <span className="sr-only">Kurieta</span>
     </span>

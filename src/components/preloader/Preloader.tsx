@@ -6,7 +6,9 @@ import { startScroll, stopScroll } from '../../lib/smoothScroll'
 import { Wordmark } from '../ui/Wordmark'
 
 /** Hard ceiling. The preloader is a moment of brand, never a toll gate. */
-const MAX_DURATION = 1.15
+const MAX_DURATION = 0.7
+/** Longest we will wait on webfonts before leaving anyway. */
+const FONT_WAIT_CAP = 500
 const REDUCED_DURATION = 0.25
 
 /**
@@ -52,15 +54,15 @@ export function Preloader() {
       timeline
         .from('[data-preloader-sphere]', {
           scale: 0,
-          duration: 0.6,
+          duration: 0.5,
           ease: 'back.out(2.2)',
         })
         .from(
           '[data-preloader-mark]',
-          { yPercent: 110, duration: 0.75, ease: EASE.out },
-          '-=0.42',
+          { yPercent: 110, duration: 0.62, ease: EASE.out },
+          '-=0.36',
         )
-        .from('[data-preloader-meta]', { opacity: 0, duration: 0.5 }, '-=0.5')
+        .from('[data-preloader-meta]', { opacity: 0, duration: 0.45 }, '-=0.45')
         .to(
           progress,
           {
@@ -79,7 +81,14 @@ export function Preloader() {
       // Race the animation against real readiness. `document.fonts.ready`
       // resolves once Archivo and Instrument Serif have swapped in — exiting
       // before that would reflow the hero headline the instant it appears.
-      const fontsReady = document.fonts?.ready ?? Promise.resolve()
+      //
+      // The wait is capped. Both faces are preloaded so they are normally
+      // ready first, but on a bad connection a font must never be allowed to
+      // hold the whole page hostage behind a loading screen.
+      const fontsReady = Promise.race([
+        document.fonts?.ready ?? Promise.resolve(),
+        new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_CAP)),
+      ])
       const animationDone = new Promise<void>((resolve) => {
         timeline.eventCallback('onComplete', resolve)
       })
@@ -89,22 +98,25 @@ export function Preloader() {
       Promise.all([fontsReady, animationDone]).then(() => {
         exit = gsap
           .timeline({ onComplete: finish })
-          .to('[data-preloader-inner]', {
-            yPercent: -18,
+          // Everything leaves together — leaving the corner meta behind would
+          // have it hanging over the hero as the panel wipes away.
+          .to('[data-preloader-inner], [data-preloader-meta]', {
+            yPercent: -14,
             opacity: 0,
-            duration: 0.6,
+            duration: 0.45,
             ease: 'power2.in',
+            stagger: 0.04,
           })
           .to(
             containerRef.current,
             {
               clipPath: 'inset(0% 0% 100% 0%)',
-              duration: 1,
+              duration: 0.8,
               ease: EASE.inOut,
               // Hand off to the hero before the panel has finished leaving.
               onStart: setReady,
             },
-            '-=0.3',
+            '-=0.28',
           )
       })
 

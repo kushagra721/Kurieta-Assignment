@@ -3,6 +3,10 @@ import { useGSAP } from '@gsap/react'
 import { SCRUB, SplitText, gsap } from '../animations/motion'
 import { useExperience } from '../hooks/useExperience'
 
+/** Unlit and lit, kept in the same blue family so the sweep stays on brand. */
+const DIM = '#28325a'
+const LIT = '#f6f7fc'
+
 const STATEMENT =
   'Successful businesses are built through meaningful partnerships, innovative thinking, and a relentless focus on delivering results that matter.'
 
@@ -42,10 +46,14 @@ export function Manifesto() {
         },
       })
 
+      // Literal values, not `var(--…)`: GSAP interpolates a resolved colour
+      // pair channel by channel, but handed an unresolved custom property it
+      // takes a path of its own — which here swung the midpoint through a
+      // teal that exists nowhere in this palette.
       timeline.fromTo(
         split.words,
-        { color: 'var(--color-ink-600)' },
-        { color: 'var(--color-paper)', stagger: 0.35, ease: 'none' },
+        { color: DIM },
+        { color: LIT, stagger: 0.35, ease: 'none' },
       )
 
       return () => {
@@ -68,7 +76,10 @@ export function Manifesto() {
           The belief
         </h2>
         <blockquote>
-          <p ref={textRef} className="type-h2 max-w-[22ch] text-balance lg:max-w-[20ch]">
+          {/* Set at display scale. A section that takes over the scroll has to
+              earn it — at heading size this read as a caption someone had
+              paused the page for. */}
+          <p ref={textRef} className="type-h1 max-w-[18ch] text-balance lg:max-w-[19ch]">
             {STATEMENT}
           </p>
         </blockquote>
