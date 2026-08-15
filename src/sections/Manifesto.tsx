@@ -60,11 +60,13 @@ export function Manifesto() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Our belief"
+      aria-labelledby="manifesto-heading"
       className="relative flex min-h-svh items-center overflow-hidden"
     >
       <div className="shell">
-        <p className="type-meta mb-10 lg:mb-14">The belief</p>
+        <h2 id="manifesto-heading" className="type-meta mb-10 lg:mb-14">
+          The belief
+        </h2>
         <blockquote>
           <p ref={textRef} className="type-h2 max-w-[22ch] text-balance lg:max-w-[20ch]">
             {STATEMENT}

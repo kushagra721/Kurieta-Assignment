@@ -69,19 +69,16 @@
     color: var(--color-ink-200);
   }
 
+  /* Held at 12px on every breakpoint. Uppercase at 0.2em tracking is already
+     working hard; shrinking it further on small screens — where reading
+     conditions are worst — would be the wrong economy. */
   .type-meta {
-    font-size: 0.6875rem;
-    line-height: 1.2;
+    font-size: 0.75rem;
+    line-height: 1.25;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     font-weight: 600;
     color: var(--color-ink-300);
-  }
-
-  @media (min-width: 48rem) {
-    .type-meta {
-      font-size: 0.75rem;
-    }
   }
 
   /* The editorial accent: italic serif inside a grotesk headline. Used on a

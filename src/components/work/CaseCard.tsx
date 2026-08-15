@@ -20,8 +20,15 @@ export function CaseCard({ study }: { study: CaseStudy }) {
           className="size-full transition-transform duration-[1.1s] ease-out-expo group-hover:scale-[1.06] group-focus-within:scale-[1.06]"
         />
 
-        <span className="type-meta absolute left-5 top-5 tabular text-paper/80">{study.index}</span>
-        <span className="type-meta absolute right-5 top-5 text-paper/80">{study.year}</span>
+        {/* The artwork behind these labels is generated, so its brightness at
+            any given point is not knowable in advance. A short scrim guarantees
+            the contrast rather than hoping for it. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink-950/75 to-transparent"
+        />
+        <span className="type-meta absolute left-5 top-5 tabular text-paper">{study.index}</span>
+        <span className="type-meta absolute right-5 top-5 text-paper">{study.year}</span>
       </div>
 
       <div className="relative z-10 flex flex-col gap-4 p-5 sm:p-7">

@@ -183,7 +183,7 @@ export function Hero() {
               data-hero-fade
               type="button"
               onClick={() => scrollTo('#about')}
-              className="group flex items-center gap-3 self-start text-ink-300 transition-colors duration-200 hover:text-paper lg:self-end"
+              className="group flex items-center gap-3 self-start py-1.5 text-ink-300 transition-colors duration-200 hover:text-paper lg:self-end"
             >
               <span className="type-meta">Scroll to explore</span>
               <span className="flex size-8 items-center justify-center rounded-full border border-ink-700 transition-colors duration-200 group-hover:border-ink-400">

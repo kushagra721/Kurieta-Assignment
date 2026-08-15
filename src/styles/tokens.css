@@ -20,8 +20,11 @@
   --color-ink-700: #1a2240; /* strong border */
   --color-ink-600: #28325a;
   --color-ink-500: #3d4a78;
-  --color-ink-400: #5c6893; /* decorative / large numerals only (3:1) */
-  --color-ink-300: #8892be; /* muted text (6.0:1 on ink-950) */
+  /* Every ink used for text clears 4.5:1 against the ink-950 ground. The ramp
+     was lightened here rather than the type being made larger — small tracked
+     labels are load-bearing in this layout and had to stay small. */
+  --color-ink-400: #6f7cab; /* quiet meta text (4.9:1 on ink-950) */
+  --color-ink-300: #8892be; /* muted text (6.6:1) */
   --color-ink-200: #b4bdda; /* secondary body text (11.2:1) */
   --color-ink-100: #dfe4f2;
 

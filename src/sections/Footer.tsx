@@ -61,7 +61,7 @@ export function Footer() {
               </p>
               <a
                 href={`mailto:${SITE.email}`}
-                className="type-meta mt-8 inline-block transition-colors duration-200 hover:text-paper"
+                className="type-meta mt-8 inline-block py-2 transition-colors duration-200 hover:text-paper"
               >
                 {SITE.email}
               </a>
@@ -70,7 +70,7 @@ export function Footer() {
 
           <nav aria-label="Footer" className="lg:col-span-3 lg:col-start-7">
             <h2 className="type-meta mb-5">Explore</h2>
-            <ul className="space-y-3">
+            <ul className="space-y-1.5">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <a
@@ -79,9 +79,9 @@ export function Footer() {
                       event.preventDefault()
                       scrollTo(item.href)
                     }}
-                    className="group inline-flex items-center gap-3 text-ink-200 transition-colors duration-200 hover:text-paper"
+                    className="group inline-flex items-center gap-3 py-1.5 text-ink-200 transition-colors duration-200 hover:text-paper"
                   >
-                    <span className="type-meta tabular text-ink-500 transition-colors duration-200 group-hover:text-spark-500">
+                    <span className="type-meta tabular text-ink-400 transition-colors duration-200 group-hover:text-spark-500">
                       {item.index}
                     </span>
                     {item.label}
@@ -93,14 +93,14 @@ export function Footer() {
 
           <div className="lg:col-span-3 lg:col-start-10">
             <h2 className="type-meta mb-5">Elsewhere</h2>
-            <ul className="space-y-3">
+            <ul className="space-y-1.5">
               {SOCIAL_LINKS.map((social) => (
                 <li key={social.label}>
                   <a
                     href={social.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-block text-ink-200 transition-colors duration-200 hover:text-paper"
+                    className="inline-block min-w-6 py-1.5 text-ink-200 transition-colors duration-200 hover:text-paper"
                   >
                     {social.label}
                     <span className="sr-only"> (opens in a new tab)</span>
