@@ -67,43 +67,49 @@ export function Field({
       'peer w-full resize-none border-0 bg-transparent px-0 pb-3 pt-7 text-[1.0625rem] text-paper outline-none placeholder:text-transparent',
   }
 
+  // The control and its underline share an inner positioning context. Anchored
+  // to the outer wrapper instead, the underline would be pushed below the
+  // error message the moment one appeared — leaving the rule floating under
+  // the text rather than under the field.
   return (
-    <div className={`relative ${className}`}>
-      <label
-        htmlFor={id}
-        className={`pointer-events-none absolute left-0 origin-left transition-all duration-300 ease-out-quint ${
-          floated
-            ? 'top-0 text-[0.6875rem] uppercase tracking-[0.18em] text-ink-300'
-            : 'top-6 text-[1.0625rem] text-ink-300'
-        }`}
-      >
-        {label}
-        {required && (
-          <span aria-hidden="true" className="text-spark-500">
-            {' '}
-            *
-          </span>
-        )}
-      </label>
-
-      {multiline ? (
-        <textarea {...controlProps} rows={3} />
-      ) : (
-        <input {...controlProps} type={type} />
-      )}
-
-      {/* Two-layer underline: a static rule, plus a focus rule that scales out
-          from the centre. Transform-only, so it costs nothing to animate. */}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 h-px ${error ? 'bg-spark-500' : 'bg-ink-700'}`}
-      >
-        <span
-          className={`absolute inset-0 origin-center bg-paper transition-transform duration-500 ease-out-expo ${
-            focused ? 'scale-x-100' : 'scale-x-0'
+    <div className={className}>
+      <div className="relative">
+        <label
+          htmlFor={id}
+          className={`pointer-events-none absolute left-0 origin-left transition-all duration-300 ease-out-quint ${
+            floated
+              ? 'top-0 text-[0.6875rem] uppercase tracking-[0.18em] text-ink-300'
+              : 'top-6 text-[1.0625rem] text-ink-300'
           }`}
-        />
-      </span>
+        >
+          {label}
+          {required && (
+            <span aria-hidden="true" className="text-spark-500">
+              {' '}
+              *
+            </span>
+          )}
+        </label>
+
+        {multiline ? (
+          <textarea {...controlProps} rows={3} />
+        ) : (
+          <input {...controlProps} type={type} />
+        )}
+
+        {/* Two-layer underline: a static rule, plus a focus rule that scales
+            out from the centre. Transform-only, so it costs nothing. */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-x-0 bottom-0 h-px ${error ? 'bg-spark-500' : 'bg-ink-700'}`}
+        >
+          <span
+            className={`absolute inset-0 origin-center bg-paper transition-transform duration-500 ease-out-expo ${
+              focused ? 'scale-x-100' : 'scale-x-0'
+            }`}
+          />
+        </span>
+      </div>
 
       {error && (
         <p id={errorId} className="mt-2 text-[0.8125rem] text-spark-400">

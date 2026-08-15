@@ -30,6 +30,22 @@ npm run preview    # serve the production build
 npm run lint
 ```
 
+### Deploying
+
+`vercel.json` and `netlify.toml` are both committed, with immutable cache headers for the
+fingerprinted assets and fonts. The project lives in the `kurieta-web/` subdirectory of the
+repository, so set that as the root directory when importing.
+
+```bash
+# Vercel
+npx vercel --prod
+
+# Netlify
+npx netlify deploy --prod
+```
+
+Build command `npm run build`, output directory `dist`, no environment variables required.
+
 ---
 
 ## Design approach
