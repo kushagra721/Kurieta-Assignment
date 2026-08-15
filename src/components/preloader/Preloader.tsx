@@ -126,7 +126,7 @@ export function Preloader() {
       role="status"
       aria-live="polite"
       aria-label="Loading Kurieta"
-      className="fixed inset-0 z-[90] flex flex-col justify-between bg-ink-950 px-[var(--gutter)] py-8 sm:py-12"
+      className="fixed inset-0 z-[110] flex flex-col justify-between bg-ink-950 px-[var(--gutter)] py-8 sm:py-12"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
     >
       <div data-preloader-meta className="type-meta flex justify-between">

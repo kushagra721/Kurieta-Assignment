@@ -72,13 +72,20 @@ export function ServiceRow({ service, index, isOpen, onToggle }: ServiceRowProps
 
           <span
             aria-hidden="true"
-            className={`flex size-10 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ease-out-expo ${
+            className={`flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ease-out-expo ${
               isOpen
-                ? 'rotate-45 border-spark-500 bg-spark-500 text-paper'
+                ? 'border-spark-500 bg-spark-500 text-paper'
                 : 'border-ink-600 text-ink-200 group-hover:border-ink-300'
             }`}
           >
-            <Plus className="size-4" />
+            {/* The glyph rotates, not the disc. Rotating the container would
+                give it a bounding box √2 times wider than the circle it draws,
+                which reads as phantom overflow in the row. */}
+            <Plus
+              className={`size-4 transition-transform duration-500 ease-out-expo ${
+                isOpen ? 'rotate-45' : ''
+              }`}
+            />
           </span>
         </button>
       </h3>

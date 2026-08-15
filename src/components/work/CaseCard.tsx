@@ -32,7 +32,9 @@ export function CaseCard({ study }: { study: CaseStudy }) {
       </div>
 
       <div className="relative z-10 flex flex-col gap-4 p-5 sm:p-7">
-        <div className="flex items-baseline justify-between gap-4">
+        {/* Wraps rather than compresses: at 320px the discipline and the client
+            cannot share a line, and tracked uppercase does not shrink well. */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="type-meta text-spark-500">{study.discipline}</p>
           <p className="type-meta">{study.client}</p>
         </div>

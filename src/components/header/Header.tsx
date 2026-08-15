@@ -69,14 +69,14 @@ export function Header() {
     <>
       <a
         href="#main"
-        className="sr-only-focusable fixed left-4 top-4 z-[95] rounded-full bg-paper px-5 py-2.5 text-sm font-semibold text-ink-950"
+        className="sr-only-focusable fixed left-4 top-4 z-[130] rounded-full bg-paper px-5 py-2.5 text-sm font-semibold text-ink-950"
       >
         Skip to content
       </a>
 
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-[80] will-change-transform"
+        className="fixed inset-x-0 top-0 z-[90] will-change-transform"
       >
         <div
           data-header-shell

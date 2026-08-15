@@ -100,7 +100,7 @@ export function Cursor() {
   }, [])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] hidden lg:block">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[120] hidden lg:block">
       <div
         ref={ringRef}
         className="absolute -left-5 -top-5 flex size-10 items-center justify-center rounded-full border border-ink-400 opacity-0 will-change-transform"
