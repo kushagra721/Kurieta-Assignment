@@ -14,15 +14,9 @@
     U+2212, U+2215;
 }
 
-@font-face {
-  font-family: 'Instrument Serif';
-  src: url('/fonts/instrument-serif-latin.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122;
-}
-
+/* Only the italic is shipped. The editorial face exists for one job — the
+   accent word inside a headline — and that job is always italic, so the
+   upright cut would have been 21KB nobody ever sees. */
 @font-face {
   font-family: 'Instrument Serif';
   src: url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');

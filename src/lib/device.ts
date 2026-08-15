@@ -17,6 +17,25 @@ export interface DeviceProfile {
   /** Device pixel ratio, already clamped for the tier. */
   dpr: [number, number]
   prefersReducedMotion: boolean
+  /** Save-Data is on, or the connection is too slow to justify the 3D chunk. */
+  prefersLightPayload: boolean
+}
+
+interface NetworkInformation {
+  saveData?: boolean
+  effectiveType?: string
+}
+
+/**
+ * The WebGL runtime is ~220KB gzipped. On a metered or 2G connection that is a
+ * real cost paid by someone who did not ask for it, so the scene is dropped
+ * entirely and the CSS atmosphere carries the hero instead.
+ */
+function detectLightPayload(): boolean {
+  const connection = (navigator as Navigator & { connection?: NetworkInformation }).connection
+  if (!connection) return false
+  if (connection.saveData) return true
+  return connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g'
 }
 
 function detectWebGL(): boolean {
@@ -59,6 +78,7 @@ export function getDeviceProfile(): DeviceProfile {
     supportsWebGL: detectWebGL(),
     dpr,
     prefersReducedMotion,
+    prefersLightPayload: detectLightPayload(),
   }
 }
 
