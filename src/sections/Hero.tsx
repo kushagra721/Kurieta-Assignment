@@ -1,17 +1,14 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { ArrowDown } from 'lucide-react'
 import { EASE, SCRUB, ScrollTrigger, gsap } from '../animations/motion'
 import { SplitHeading } from '../components/motion/SplitHeading'
 import { Accent } from '../components/ui/Accent'
 import { Button } from '../components/ui/Button'
-import { firePulse, heroSceneState } from '../components/three/sceneState'
+import { ACT, firePulse, stage } from '../components/three/stageState'
 import { useExperience } from '../hooks/useExperience'
+import { useStageAct } from '../hooks/useStageAct'
 import { scrollTo } from '../lib/smoothScroll'
-
-// The WebGL runtime is ~450KB of the bundle. Splitting it here means the
-// headline, CTAs and layout are interactive while Three.js is still arriving.
-const HeroScene = lazy(() => import('../components/three/HeroScene'))
 
 /**
  * Section 01 — the opening scene.
@@ -19,37 +16,34 @@ const HeroScene = lazy(() => import('../components/three/HeroScene'))
  * The 3D core sits behind the type rather than beside it, with the headline
  * knocked through the middle of the frame: the visitor reads the promise and
  * sees the craft in the same glance.
+ *
+ * The scene itself lives in `App` — this section only declares that it is the
+ * hero act and reports its own scroll progress, which the stage uses to dolly
+ * the camera and pull the composition apart.
  */
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
-  const [sceneActive, setSceneActive] = useState(true)
-  const [sceneMounted, setSceneMounted] = useState(false)
-  const { isReady, allowMotion, allow3D } = useExperience()
+  const { isReady, allowMotion } = useExperience()
 
-  // Mount WebGL only after the preloader has handed off, so the two never
-  // compete for the main thread during the most fragile moment of the load.
-  useEffect(() => {
-    if (!isReady || !allow3D) return
-    const id = window.setTimeout(() => setSceneMounted(true), 120)
-    return () => window.clearTimeout(id)
-  }, [isReady, allow3D])
+  // The hero holds the stage from the very top of the document, so it claims
+  // its act earlier than the sections below claim theirs.
+  useStageAct(ACT.HERO, sectionRef, { start: 'top bottom', end: 'bottom 40%' })
 
   useGSAP(
     () => {
       const section = sectionRef.current
       if (!section) return
 
-      // Feed scroll progress to the render loop, and stop rendering entirely
-      // once the hero has left the viewport.
+      // Feed the hero's own progress to the render loop: the camera dolly, the
+      // shard scatter and the lattice bloom are all driven from this one value.
       const progress = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
         end: 'bottom top',
         scrub: SCRUB,
         onUpdate: (self) => {
-          heroSceneState.scroll = self.progress
+          stage.hero = self.progress
         },
-        onToggle: (self) => setSceneActive(self.isActive || self.progress < 1),
       })
 
       if (!allowMotion) return () => progress.kill()
@@ -108,16 +102,6 @@ export function Hero() {
         aria-hidden="true"
         className="glow-signal pointer-events-none absolute left-1/2 top-1/2 -z-10 size-[min(120vw,60rem)] -translate-x-1/2 -translate-y-1/2 opacity-70"
       />
-
-      {allow3D && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          {sceneMounted && (
-            <Suspense fallback={null}>
-              <HeroScene active={sceneActive} />
-            </Suspense>
-          )}
-        </div>
-      )}
 
       {/* Legibility scrim. The type must win against a live scene, so the
           ground is darkened exactly where the copy sits — from the left on

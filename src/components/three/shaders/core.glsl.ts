@@ -124,7 +124,14 @@ void main() {
   // Cool steel fill rather than a second colour: two saturated lights on one
   // object is what turns a sculpture into a plasma ball.
   color += vec3(0.09, 0.12, 0.26) * fill * 0.55;
-  color += uColorSignal * fresnel * 0.55;
+
+  // Thin-film interference along the rim. The two brand signals separate by
+  // view angle and surface height, which gives the silhouette an oil-slick
+  // shift as the camera moves — depth information the eye reads as material
+  // quality, for the cost of one mix.
+  float film = fract(fresnel * 1.6 + vDisplacement * 1.4 + uTime * 0.015);
+  vec3 rimTint = mix(uColorSignal, uColorSpark, smoothstep(0.3, 0.9, film));
+  color += rimTint * fresnel * 0.62;
 
   // Crimson is the accent, not a light. It is allowed in only where the
   // surface both crests and turns away — a moving edge of heat on a cold
@@ -134,7 +141,9 @@ void main() {
 
   color += vec3(0.86, 0.9, 1.0) * spec * 0.42;
 
-  gl_FragColor = vec4(color * uIntensity, 1.0);
+  // uIntensity is the act weight: the object dissolves out of the frame
+  // rather than being switched off, so acts can cross-fade through each other.
+  gl_FragColor = vec4(color * uIntensity, uIntensity);
 
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

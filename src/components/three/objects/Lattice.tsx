@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { getPointer } from '../../../lib/pointer'
-import { heroSceneState, type SceneState } from '../sceneState'
+import { actWeight, stage } from '../stageState'
 
 /**
  * The structural cage around the core.
@@ -16,10 +16,13 @@ import { heroSceneState, type SceneState } from '../sceneState'
  */
 export function Lattice({
   animate,
-  state = heroSceneState,
+  act,
+  scrollDriven = true,
 }: {
   animate: boolean
-  state?: SceneState
+  act: number
+  /** Whether the cage opens out as its section scrolls away. */
+  scrollDriven?: boolean
 }) {
   const ref = useRef<THREE.LineSegments>(null)
 
@@ -55,7 +58,12 @@ export function Lattice({
     const lattice = ref.current
     if (!lattice) return
 
+    const weight = actWeight(act) * stage.reveal
+    lattice.visible = weight > 0.002
+    if (!lattice.visible) return
+
     const pointer = getPointer()
+    const scroll = scrollDriven ? stage.hero : 0
 
     if (animate) {
       lattice.rotation.y -= delta * 0.08
@@ -63,10 +71,9 @@ export function Lattice({
     }
     lattice.rotation.x += (pointer.ny * 0.25 - lattice.rotation.x) * 0.03
 
-    // The cage opens out and dissolves as the visitor scrolls past the hero.
-    const expansion = 1 + state.scroll * 0.55
-    lattice.scale.setScalar(expansion)
-    material.opacity = 0.13 * state.reveal * (1 - state.scroll)
+    // The cage opens out and dissolves as the visitor scrolls past.
+    lattice.scale.setScalar(1 + scroll * 0.55)
+    material.opacity = 0.13 * weight * (1 - scroll)
   })
 
   return <lineSegments ref={ref} geometry={geometry} material={material} />

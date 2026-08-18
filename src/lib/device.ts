@@ -82,7 +82,14 @@ export function getDeviceProfile(): DeviceProfile {
   }
 }
 
-/** Per-tier budget for the hero scene. Consumed by the Three.js layer. */
+/**
+ * Per-tier budget for the whole 3D stage. Consumed by the Three.js layer.
+ *
+ * The stage is authored once at full quality and then scaled down by tier, so a
+ * mid-range phone gets the same five acts and the same visual argument at a
+ * cost it can actually pay. Nothing is removed below `low` except the two
+ * things that are pure garnish — the glow shell and the orbiting ring.
+ */
 export interface SceneBudget {
   /** Icosahedron subdivision level of the core. */
   coreDetail: number
@@ -92,10 +99,48 @@ export interface SceneBudget {
   glowShell: boolean
   /** Whether the orbiting ring renders. */
   orbitRing: boolean
+  /** Tubular segments of the story act's knotted band. */
+  ribbonSegments: number
+  /** Subdivision of each service node. */
+  nodeDetail: number
+  /** Horizontal segments of each gallery plane — drives the bow under scroll. */
+  gallerySegments: number
+  /** Beads in the process helix. */
+  helixCount: number
 }
 
 export const SCENE_BUDGETS: Record<PerformanceTier, SceneBudget> = {
-  high: { coreDetail: 5, particleCount: 2400, shardCount: 28, glowShell: true, orbitRing: true },
-  medium: { coreDetail: 4, particleCount: 1100, shardCount: 16, glowShell: true, orbitRing: true },
-  low: { coreDetail: 3, particleCount: 500, shardCount: 8, glowShell: false, orbitRing: false },
+  high: {
+    coreDetail: 5,
+    particleCount: 2400,
+    shardCount: 28,
+    glowShell: true,
+    orbitRing: true,
+    ribbonSegments: 220,
+    nodeDetail: 2,
+    gallerySegments: 28,
+    helixCount: 64,
+  },
+  medium: {
+    coreDetail: 4,
+    particleCount: 1100,
+    shardCount: 16,
+    glowShell: true,
+    orbitRing: true,
+    ribbonSegments: 140,
+    nodeDetail: 1,
+    gallerySegments: 18,
+    helixCount: 40,
+  },
+  low: {
+    coreDetail: 3,
+    particleCount: 500,
+    shardCount: 8,
+    glowShell: false,
+    orbitRing: false,
+    ribbonSegments: 90,
+    nodeDetail: 1,
+    gallerySegments: 10,
+    helixCount: 24,
+  },
 }

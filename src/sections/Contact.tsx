@@ -1,32 +1,37 @@
-import { Suspense, lazy } from 'react'
+import { useRef } from 'react'
 import { ContactForm } from '../components/contact/ContactForm'
 import { Reveal } from '../components/motion/Reveal'
 import { SplitHeading } from '../components/motion/SplitHeading'
+import { ACT } from '../components/three/stageState'
 import { Accent } from '../components/ui/Accent'
 import { SectionLabel } from '../components/ui/SectionLabel'
 import { SITE } from '../data/site'
-import { useExperience } from '../hooks/useExperience'
-import { useInViewOnce } from '../hooks/useInViewOnce'
-
-const ContactFlourish = lazy(() => import('../components/three/ContactFlourish'))
+import { useStageAct } from '../hooks/useStageAct'
 
 /**
  * Section 05 — the invitation.
  *
  * The ask is kept short and the form is kept honest: four fields, one of them
  * optional, and a direct email for anyone who would rather not fill anything
- * in. The 3D echo beside it only mounts once the section is nearly in view.
+ * in.
+ *
+ * This is also the stage's closing beat: the camera arrives back at the form
+ * the visitor met in the hero, no longer turbulent. The page ends where it
+ * opened, which is what makes the scroll read as one journey rather than a
+ * sequence of sections.
  */
 export function Contact() {
-  const { allow3D, tier } = useExperience()
-  const [flourishRef, flourishInView] = useInViewOnce<HTMLDivElement>('20%')
+  const sectionRef = useRef<HTMLElement>(null)
 
-  // A second WebGL context is a real cost; it is spent only where there is
-  // budget for it.
-  const showFlourish = allow3D && tier !== 'low' && flourishInView
+  useStageAct(ACT.CONTACT, sectionRef, { start: 'top 75%', end: 'bottom top' })
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="section-y relative">
+    <section
+      ref={sectionRef}
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="section-y relative"
+    >
       <div className="shell">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
@@ -65,18 +70,9 @@ export function Contact() {
               </Reveal>
             </div>
 
-            {/* The 3D flourish: reserved space so its arrival shifts nothing. */}
-            <div
-              ref={flourishRef}
-              aria-hidden="true"
-              className="pointer-events-none relative mt-12 hidden h-56 lg:block"
-            >
-              {showFlourish && (
-                <Suspense fallback={null}>
-                  <ContactFlourish />
-                </Suspense>
-              )}
-            </div>
+            {/* Breathing room that lets the stage's closing form sit in the
+                column rather than behind the copy. */}
+            <div aria-hidden="true" className="hidden h-56 lg:block" />
           </div>
 
           <div className="lg:col-span-6 lg:col-start-7">

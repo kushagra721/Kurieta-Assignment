@@ -1,34 +1,42 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PARTICLE_FRAGMENT, PARTICLE_VERTEX } from '../shaders/core.glsl'
 import { getPointer } from '../../../lib/pointer'
-import { heroSceneState, type SceneState } from '../sceneState'
+import { stage } from '../stageState'
 
 interface ParticleFieldProps {
   count: number
   animate: boolean
-  state?: SceneState
 }
 
 /**
- * The constellation the core sits inside.
+ * The atmosphere every act is suspended in.
  *
- * Positions are generated once on the CPU and never touched again — all
- * per-frame movement (drift, pointer parallax, scroll recession) happens in
- * the vertex shader, so the whole field costs one uniform update and one draw
- * call no matter how many points it holds.
+ * Unlike the acts, this never leaves: the field rides with the camera down the
+ * whole flight, which is what makes six installations 15 units apart feel like
+ * one continuous space rather than six rooms. Positions are generated once on
+ * the CPU and never touched again — all per-frame movement (drift, pointer
+ * parallax, scroll recession) happens in the vertex shader, so the whole field
+ * costs one uniform update and one draw call no matter how many points it holds.
  */
-export function ParticleField({ count, animate, state = heroSceneState }: ParticleFieldProps) {
-  const materialRef = useRef<THREE.ShaderMaterial>(null)
+export function ParticleField({ count, animate }: ParticleFieldProps) {
+  const groupRef = useRef<THREE.Group>(null)
+  const { camera } = useThree()
 
+  /**
+   * Geometry, uniforms and material are owned here rather than declared in
+   * JSX. A uniform object handed to a JSX material is not guaranteed to be the
+   * one the material ends up using, and the failure is silent — the field
+   * simply freezes at its initial values.
+   */
   const geometry = useMemo(() => {
     const positions = new Float32Array(count * 3)
     const scales = new Float32Array(count)
     const offsets = new Float32Array(count)
 
     for (let index = 0; index < count; index += 1) {
-      // Distributed in a hollow shell so the middle stays clear for the core.
+      // Distributed in a hollow shell so the middle stays clear for the act.
       const radius = 3.4 + Math.random() * 7.5
       const theta = Math.random() * Math.PI * 2
       const phi = Math.acos(2 * Math.random() - 1)
@@ -48,38 +56,56 @@ export function ParticleField({ count, animate, state = heroSceneState }: Partic
     return buffer
   }, [count])
 
-  const uniforms = useMemo(
-    () => ({
+  const { material, uniforms } = useMemo(() => {
+    const values = {
       uTime: { value: 0 },
-      uSize: { value: 5.5 },
+      uSize: { value: 0 },
       uScroll: { value: 0 },
       uPointer: { value: new THREE.Vector2() },
       uColor: { value: new THREE.Color('#b4bdda').convertSRGBToLinear() },
-    }),
-    [],
+    }
+    return {
+      uniforms: values,
+      material: new THREE.ShaderMaterial({
+        vertexShader: PARTICLE_VERTEX,
+        fragmentShader: PARTICLE_FRAGMENT,
+        uniforms: values,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    }
+  }, [])
+
+  useEffect(
+    () => () => {
+      geometry.dispose()
+      material.dispose()
+    },
+    [geometry, material],
   )
 
-  useEffect(() => () => geometry.dispose(), [geometry])
-
   useFrame((frame) => {
+    const group = groupRef.current
+    if (!group) return
+
     const pointer = getPointer()
+
+    // Ride with the camera down the line of acts. Lagging slightly behind the
+    // camera rather than locking to it is what makes the field read as space
+    // being travelled through instead of a skybox stuck to the lens.
+    group.position.z += (camera.position.z - group.position.z) * 0.06
+
     uniforms.uTime.value = animate ? frame.clock.elapsedTime : 0
-    uniforms.uScroll.value = state.scroll
+    // Only the hero thins the field out; past that it is pure atmosphere.
+    uniforms.uScroll.value = stage.hero * Math.max(0, 1 - stage.act) * 0.6
     uniforms.uPointer.value.set(pointer.nx, pointer.ny)
-    uniforms.uSize.value = 5.5 * state.reveal
+    uniforms.uSize.value = 5.5 * stage.reveal
   })
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
-      <shaderMaterial
-        ref={materialRef}
-        vertexShader={PARTICLE_VERTEX}
-        fragmentShader={PARTICLE_FRAGMENT}
-        uniforms={uniforms}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
+    <group ref={groupRef}>
+      <points geometry={geometry} material={material} frustumCulled={false} />
+    </group>
   )
 }

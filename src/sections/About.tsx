@@ -1,8 +1,11 @@
+import { useRef } from 'react'
 import { Parallax } from '../components/motion/Parallax'
 import { Reveal } from '../components/motion/Reveal'
 import { SplitHeading } from '../components/motion/SplitHeading'
+import { ACT } from '../components/three/stageState'
 import { Accent } from '../components/ui/Accent'
 import { SectionLabel } from '../components/ui/SectionLabel'
+import { useStageAct } from '../hooks/useStageAct'
 
 const PILLARS = [
   {
@@ -28,10 +31,19 @@ const PILLARS = [
  * Editorial rather than corporate: an asymmetric grid, a statement given the
  * full width it deserves, and supporting copy set as a column of a magazine
  * spread. The type does the storytelling; motion only paces the reading.
+ *
+ * Behind it, the stage flies from the hero's core to the story act's knotted
+ * band — one continuous surface with no join, which is the argument this
+ * section is making in words.
  */
 export function About() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useStageAct(ACT.STORY, sectionRef)
+
   return (
     <section
+      ref={sectionRef}
       id="about"
       aria-labelledby="about-heading"
       className="section-y relative overflow-hidden"

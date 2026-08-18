@@ -3,10 +3,12 @@ import { useGSAP } from '@gsap/react'
 import { SCRUB, gsap } from '../animations/motion'
 import { Reveal } from '../components/motion/Reveal'
 import { SplitHeading } from '../components/motion/SplitHeading'
+import { ACT } from '../components/three/stageState'
 import { Accent } from '../components/ui/Accent'
 import { SectionLabel } from '../components/ui/SectionLabel'
 import { PROCESS_STEPS } from '../data/process'
 import { useExperience } from '../hooks/useExperience'
+import { useStageAct } from '../hooks/useStageAct'
 
 /**
  * Section 05 — how the partnership actually runs.
@@ -20,6 +22,10 @@ export function Process() {
   const sectionRef = useRef<HTMLElement>(null)
   const railRef = useRef<HTMLSpanElement>(null)
   const { allowMotion } = useExperience()
+
+  // The stage answers this section with a climbing double helix — two strands
+  // on one axis, which is the "with your people rather than at them" argument.
+  useStageAct(ACT.PROCESS, sectionRef)
 
   useGSAP(
     () => {

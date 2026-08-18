@@ -1,7 +1,10 @@
+import { useRef } from 'react'
 import { Reveal } from '../components/motion/Reveal'
+import { ACT } from '../components/three/stageState'
 import { CountUp } from '../components/ui/CountUp'
 import { Marquee } from '../components/ui/Marquee'
 import { SECTORS, STATS } from '../data/process'
+import { useStageAct } from '../hooks/useStageAct'
 
 /**
  * The credibility beat before the ask.
@@ -13,8 +16,19 @@ import { SECTORS, STATS } from '../data/process'
  * not buried: a hiring exercise is not a place to invent a track record.
  */
 export function Trust() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Holds the process act rather than claiming one of its own — the helix is
+  // still the right image for a credibility beat, and cutting the stage for a
+  // stats strip would break the flight.
+  useStageAct(ACT.PROCESS, sectionRef)
+
   return (
-    <section aria-labelledby="trust-heading" className="relative border-y border-[var(--rule)]">
+    <section
+      ref={sectionRef}
+      aria-labelledby="trust-heading"
+      className="relative border-y border-[var(--rule)]"
+    >
       <h2 id="trust-heading" className="sr-only">
         Reach and experience
       </h2>

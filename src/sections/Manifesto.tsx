@@ -1,7 +1,9 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { SCRUB, SplitText, gsap } from '../animations/motion'
+import { ACT } from '../components/three/stageState'
 import { useExperience } from '../hooks/useExperience'
+import { useStageAct } from '../hooks/useStageAct'
 
 /** Unlit and lit, kept in the same blue family so the sweep stays on brand. */
 const DIM = '#28325a'
@@ -24,6 +26,10 @@ export function Manifesto() {
   const sectionRef = useRef<HTMLElement>(null)
   const textRef = useRef<HTMLParagraphElement>(null)
   const { allowMotion, tier } = useExperience()
+
+  // Shares the story act with About: the band keeps turning behind the belief
+  // strip rather than the stage cutting to something new mid-sentence.
+  useStageAct(ACT.STORY, sectionRef)
 
   useGSAP(
     () => {

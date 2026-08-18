@@ -4,10 +4,12 @@ import { SCRUB, ScrollTrigger, gsap } from '../animations/motion'
 import { Reveal } from '../components/motion/Reveal'
 import { SplitHeading } from '../components/motion/SplitHeading'
 import { CaseCard } from '../components/work/CaseCard'
+import { ACT, stage } from '../components/three/stageState'
 import { Accent } from '../components/ui/Accent'
 import { SectionLabel } from '../components/ui/SectionLabel'
 import { CASE_STUDIES } from '../data/work'
 import { useExperience } from '../hooks/useExperience'
+import { useStageAct } from '../hooks/useStageAct'
 
 /**
  * Section 04 — the work, browsed sideways.
@@ -27,6 +29,10 @@ export function Work() {
   const trackRef = useRef<HTMLUListElement>(null)
   const progressRef = useRef<HTMLSpanElement>(null)
   const { allowMotion } = useExperience()
+
+  // The section is pinned for a long scroll, so it claims the stage early and
+  // holds it until the pin releases.
+  useStageAct(ACT.WORK, sectionRef, { start: 'top 75%', end: 'bottom 25%' })
 
   useGSAP(
     () => {
@@ -52,6 +58,9 @@ export function Work() {
               if (progressRef.current) {
                 progressRef.current.style.transform = `scaleX(${self.progress})`
               }
+              // The 3D wall behind the cards travels on exactly the same
+              // value, so the two galleries are one gallery at two depths.
+              stage.gallery = self.progress
             },
           },
         })
@@ -100,9 +109,25 @@ export function Work() {
           ref={trackRef}
           className="flex flex-col gap-6 px-[var(--gutter)] lg:w-max lg:flex-row lg:gap-8 lg:will-change-transform"
         >
-          {CASE_STUDIES.map((study) => (
+          {CASE_STUDIES.map((study, index) => (
             <li
               key={study.id}
+              // Hovering or tabbing to a card lights its counterpart on the 3D
+              // wall. Focus is wired alongside pointer so the link survives
+              // keyboard browsing, which is where most "interactive" galleries
+              // quietly stop working.
+              onPointerEnter={() => {
+                stage.caseIndex = index
+              }}
+              onPointerLeave={() => {
+                stage.caseIndex = -1
+              }}
+              onFocusCapture={() => {
+                stage.caseIndex = index
+              }}
+              onBlurCapture={() => {
+                stage.caseIndex = -1
+              }}
               className="h-[26rem] w-full shrink-0 sm:h-[30rem] lg:h-[clamp(24rem,58vh,34rem)] lg:w-[clamp(22rem,32vw,30rem)]"
             >
               <CaseCard study={study} />

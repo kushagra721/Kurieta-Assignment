@@ -19,8 +19,12 @@ in Node. `npm run build` typechecks first, so a type error fails the build.
 
 A single-page, 3D-animated marketing homepage for Kurieta (a consulting/branding/technology
 company), built for a hiring assignment. React 19 + TypeScript (strict) + Vite, Three.js via React
-Three Fiber, GSAP/ScrollTrigger/SplitText, Lenis, Tailwind v4. No router, no backend, no data
-fetching. Read `README.md` for the design rationale and measured performance figures.
+Three Fiber + postprocessing, GSAP/ScrollTrigger/SplitText, Lenis, Framer Motion (one component),
+Tailwind v4. No router, no backend, no data fetching.
+
+Scrolling the page is a single continuous camera flight through six 3D installations, one per
+narrative beat. Read `../README.md` for the design rationale and measured performance figures —
+note that it sits in the parent directory, outside this git repository.
 
 ## Architecture: the invariants that matter
 
@@ -34,19 +38,36 @@ This is the central contract. Three mechanisms enforce it:
 - **`src/lib/pointer.ts`** — one global pointer store. A single passive listener and a single rAF
   loop, reference-counted via `subscribePointer()`. The custom cursor, the CSS spotlight variables
   and the WebGL scene all read the same mutable object.
-- **`src/components/three/sceneState.ts`** — the scroll/interaction bridge. ScrollTrigger *writes*
+- **`src/components/three/stageState.ts`** — the scroll/interaction bridge. ScrollTrigger *writes*
   it, `useFrame` *reads* it. Nothing in the WebGL tree re-renders after mount; it only re-*draws*.
+  `Services` and `Work` also write to it (`stage.service`, `stage.caseIndex`, `stage.gallery`) from
+  plain handlers and effects — never through state the 3D tree subscribes to.
 - **DOM-side**, the same rule: `Header` scroll behaviour, `CountUp` and the `Work` progress bar
   write directly to GSAP or `element.style`, never through `setState`.
 
 **Never introduce React state driven by scroll position or pointer position.**
 
-### 2. Scene objects take their state as a prop
+### 2. One canvas, six acts — and objects own their materials
 
-`Core`, `Lattice`, `Shards` and `ParticleField` accept `state?: SceneState`, defaulting to
-`heroSceneState`. `ContactFlourish` passes `staticSceneState` instead, so the same `Core` renders
-fully-present far down the page where the hero's scroll progress is `1`. If you add a scene object,
-follow this — do not import `heroSceneState` directly inside it.
+There is **exactly one WebGL context** (`Stage.tsx`), fixed behind the whole document and mounted
+from `App`. The six acts are installations laid out down −Z, `ACT_SPACING` apart; the camera flies
+between them. Two rules follow:
+
+- **A scene object takes an `act` prop and derives its own presence** from `actWeight(act)`, then
+  early-returns from `useFrame` when that weight is below the visibility threshold. It never asks
+  which section is on screen. Sections declare *which act they are* via `useStageAct` and nothing
+  else. To add an act, extend `ACT`, give it an origin, and register a section — no object needs to
+  know.
+- **Build geometry and material in `useMemo` and pass them as `<mesh geometry={…} material={…} />`.**
+  Do **not** declare `<shaderMaterial uniforms={…} />` in JSX and then write to that uniforms object
+  from `useFrame`. The object the material ends up using is not guaranteed to be the one you kept a
+  reference to, and when it is not, every per-frame write is silently discarded — the scene freezes
+  at its initial uniform values and looks like a deliberate still. This has already cost an
+  afternoon here.
+
+`ACT_FALLOFF` in `stageState.ts` is geometry, not taste: the camera passes *through* the
+installation it is leaving about a third of the way to the next station, so an act must be fully
+faded before then or it fills the frame on top of the copy.
 
 ### 3. Capability tiers drive a budget; objects contain no device branching
 
@@ -75,13 +96,18 @@ from that module (the preloader and the mobile menu both lock scrolling through 
 
 ### 6. The code-splitting boundary is load-bearing
 
-`HeroScene` and `ContactFlourish` are the only `lazy()` imports, and they are the only route to
-`three` / `@react-three/*`. **Anything that imports Three.js from outside those boundaries lands on
-the critical path** and roughly doubles the initial payload. `HeroScene` also mounts only after the
-preloader hands off, so WebGL compilation never competes with first paint.
+`Stage` and `ActRail` are the only `lazy()` imports. `Stage` is the only route to `three` /
+`@react-three/*` / `postprocessing`; `ActRail` is the only route to `motion` (Framer). **Anything
+that imports Three.js or Framer Motion from outside those boundaries lands on the critical path.**
+Both mount only after the preloader hands off, so neither competes with first paint.
 
-`frameloop` is switched to `'never'` when the hero leaves the viewport — the largest single
-performance lever here.
+Framer is deliberately **absent from `manualChunks`** in `vite.config.ts`: naming it earns it a
+`modulepreload` link in the entry HTML, which fetches ~130KB on first paint for a rail that cannot
+appear yet. Leave it unnamed so it rides inside the `ActRail` chunk.
+
+The stage renders for the whole scroll rather than stopping when the hero leaves — that is the
+price of a continuous camera flight. It is repaid by the act budget (an act below the visibility
+threshold does no per-frame work at all), `AdaptiveDpr`, and R3F's `performance.min`.
 
 ### 7. Design tokens
 
@@ -130,6 +156,14 @@ Sections are presentational. Copy, services, case studies, process steps and nav
   scroll to a pixel offset when testing the manifesto or the work gallery.
 - **The `Wordmark` sphere position compensates for the mark's negative tracking**, and `leading-none`
   is pinned on that span on purpose. A caller overriding line-height moves the sphere off the stem.
+- **`isolate` on the app root is load-bearing.** The stage sits at `-z-10`, and `body` carries an
+  opaque background. Without a stacking context on the root wrapper, the body's background paints
+  *after* the root's negative-z-index children and the canvas is invisible — rendering perfectly,
+  drawing every frame, and completely hidden. The old hero canvas only escaped this because it
+  lived inside `section#hero`, which is `isolate`.
+- **`onToggle` alone does not keep the act mapping honest.** A jump straight into the middle of a
+  section (chapter rail, anchor link, reload at depth) can land without a toggle ever firing.
+  `useStageAct` re-claims on `onUpdate` and `onRefresh` as well; keep that.
 
 ## Verification bar
 
